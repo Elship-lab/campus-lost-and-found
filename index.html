@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lofound Campus Lost & Found System</title>
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+    <!-- Background Elements for Space/Glow Effect -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i data-lucide="compass" class="icon-spin"></i>
+                </div>
+                <span class="brand-name">Lofound</span>
+            </div>
+            
+            <div class="nav-links">
+                <a href="#" class="nav-link active" data-target="explore"><i data-lucide="search"></i> Jelajah</a>
+                <a href="#" class="nav-link" data-target="my-reports" id="nav-my-reports"><i data-lucide="folder-heart"></i> Laporan Saya</a>
+                <a href="#" class="nav-link admin-only" data-target="admin-panel" id="nav-admin-panel" style="display: none;"><i data-lucide="shield-alert"></i> Admin Moderasi</a>
+            </div>
+
+            <div class="nav-auth" id="nav-auth-section">
+                <!-- Will be replaced dynamically by JS -->
+                <button class="btn btn-primary btn-glow" id="btn-login-trigger"><i data-lucide="log-in"></i> Masuk</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="main-content">
+        <!-- HERO SECTION -->
+        <section class="hero-section">
+            <h1 class="hero-title">Kehilangan Barang di Kampus? <br><span class="gradient-text">Temukan Kembali di Sini.</span></h1>
+            <p class="hero-subtitle">Portal Lost & Found Kampus yang modern, aman, dan instan. Hubungkan kembali barang berharga dengan pemiliknya.</p>
+            
+            <!-- Quick Stats -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i data-lucide="alert-circle"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-lost">0</span>
+                        <span class="stat-label">Barang Hilang</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i data-lucide="check-circle-2"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-found">0</span>
+                        <span class="stat-label">Barang Ditemukan</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i data-lucide="heart"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-claimed">0</span>
+                        <span class="stat-label">Berhasil Dikembalikan</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXPLORE PAGE -->
+        <div id="page-explore" class="page-view active">
+            <!-- Search & Filters Bar -->
+            <div class="controls-panel">
+                <div class="search-box">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Cari barang (misal: kunci, laptop, ktm)...">
+                </div>
+                
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <label>Tipe</label>
+                        <select id="filter-type">
+                            <option value="all">Semua Tipe</option>
+                            <option value="lost">Kehilangan (Lost)</option>
+                            <option value="found">Penemuan (Found)</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Kategori</label>
+                        <select id="filter-category">
+                            <option value="all">Semua Kategori</option>
+                            <option value="electronics">Elektronik</option>
+                            <option value="documents">Dokumen/KTM</option>
+                            <option value="keys">Kunci / Dompet</option>
+                            <option value="clothing">Pakaian / Aksesoris</option>
+                            <option value="books">Buku / Alat Tulis</option>
+                            <option value="other">Lain-lain</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Lokasi</label>
+                        <select id="filter-location">
+                            <option value="all">Semua Lokasi</option>
+                            <option value="Perpustakaan">Perpustakaan</option>
+                            <option value="Kantin Utama">Kantin Utama</option>
+                            <option value="Gedung Rektorat">Gedung Rektorat</option>
+                            <option value="Masjid Kampus">Masjid Kampus</option>
+                            <option value="Laboratorium Komputer">Laboratorium Komputer</option>
+                            <option value="Gedung Kuliah Bersama">Gedung Kuliah Bersama</option>
+                            <option value="Area Parkir">Area Parkir</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary btn-glow ml-auto" id="btn-report-trigger">
+                        <i data-lucide="plus-circle"></i> Buat Laporan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Items Grid -->
+            <div class="items-grid-header">
+                <h2 class="section-title"><i data-lucide="grid"></i> Semua Laporan Barang</h2>
+                <span class="items-count" id="items-count-text">Menampilkan 0 laporan</span>
+            </div>
+            
+            <div class="items-grid" id="items-grid-container">
+                <!-- Dynamically generated items -->
+            </div>
+            
+            <div class="empty-state" id="empty-state-view" style="display: none;">
+                <div class="empty-state-icon">
+                    <i data-lucide="package-search"></i>
+                </div>
+                <h3>Tidak Ada Laporan Ditemukan</h3>
+                <p>Coba ubah kata kunci pencarian atau filter yang Anda gunakan.</p>
+            </div>
+        </div>
+
+        <!-- MY REPORTS PAGE -->
+        <div id="page-my-reports" class="page-view">
+            <div class="my-reports-header">
+                <div>
+                    <h2 class="section-title"><i data-lucide="folder-heart"></i> Laporan Saya</h2>
+                    <p class="section-subtitle">Kelola barang yang Anda laporkan dan lihat status klaimnya.</p>
+                </div>
+                <button class="btn btn-primary btn-glow" id="btn-report-trigger-my">
+                    <i data-lucide="plus-circle"></i> Buat Laporan Baru
+                </button>
+            </div>
+
+            <div class="items-grid" id="my-items-grid-container">
+                <!-- Dynamically generated user items -->
+            </div>
+
+            <div class="empty-state" id="my-empty-state-view" style="display: none;">
+                <div class="empty-state-icon">
+                    <i data-lucide="folder-open"></i>
+                </div>
+                <h3>Anda belum membuat laporan</h3>
+                <p>Gunakan tombol di atas untuk melaporkan barang yang hilang atau ditemukan.</p>
+            </div>
+        </div>
+
+        <!-- ADMIN MODERATION PANEL -->
+        <div id="page-admin-panel" class="page-view">
+            <div class="admin-header">
+                <div>
+                    <h2 class="section-title"><i data-lucide="shield-alert"></i> Panel Admin Moderasi</h2>
+                    <p class="section-subtitle">Lacak aktivitas sistem, ubah status barang, dan verifikasi kepemilikan.</p>
+                </div>
+            </div>
+
+            <div class="admin-dashboard">
+                <!-- Stats Overview -->
+                <div class="admin-stats">
+                    <div class="admin-stat-card">
+                        <span class="admin-stat-title">Total Pengguna</span>
+                        <span class="admin-stat-number" id="admin-total-users">0</span>
+                    </div>
+                    <div class="admin-stat-card">
+                        <span class="admin-stat-title">Laporan Aktif</span>
+                        <span class="admin-stat-number" id="admin-active-reports">0</span>
+                    </div>
+                    <div class="admin-stat-card">
+                        <span class="admin-stat-title">Tingkat Pengembalian</span>
+                        <span class="admin-stat-number" id="admin-return-rate">0%</span>
+                    </div>
+                </div>
+
+                <!-- Admin Table -->
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Barang</th>
+                                <th>Pelapor</th>
+                                <th>Tipe</th>
+                                <th>Kategori</th>
+                                <th>Tanggal</th>
+                                <th>Status</th>
+                                <th>Aksi Admin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body">
+                            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Lost Found Campus. Built for campus connectivity and security.</p>
+    </footer>
+
+
+    <!-- AUTH MODAL (Login & Register) -->
+    <div class="modal-backdrop" id="modal-auth">
+        <div class="modal-content glass-morphic auth-modal">
+            <button class="modal-close" id="btn-auth-close"><i data-lucide="x"></i></button>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab-btn active" id="tab-login-btn">Masuk (Login)</button>
+                <button class="auth-tab-btn" id="tab-register-btn">Daftar (Register)</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="auth-form active">
+                <div class="form-group">
+                    <label for="login-email"><i data-lucide="mail"></i> Email Kampus</label>
+                    <input type="email" id="login-email" required placeholder="mahasiswa@univ.ac.id">
+                </div>
+                <div class="form-group">
+                    <label for="login-password"><i data-lucide="lock"></i> Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <div class="auth-info-note">
+                    <small>Gunakan <strong>admin@Lofound.com</strong> / <strong>admin123</strong> untuk login admin.</small>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-glow">Masuk Ke Lofound</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="form-register" class="auth-form">
+                <div class="form-group">
+                    <label for="reg-name"><i data-lucide="user"></i> Nama Lengkap</label>
+                    <input type="text" id="reg-name" required placeholder="Andi Wijaya">
+                </div>
+                <div class="form-group">
+                    <label for="reg-email"><i data-lucide="mail"></i> Email Kampus</label>
+                    <input type="email" id="reg-email" required placeholder="mahasiswa@univ.ac.id">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password"><i data-lucide="lock"></i> Password</label>
+                    <input type="password" id="reg-password" required placeholder="Minimal 6 karakter">
+                </div>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="reg-admin-checkbox">
+                    <label for="reg-admin-checkbox">Daftar sebagai Admin / Staf Kampus</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-glow">Daftar Akun Baru</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- REPORT MODAL (Create & Edit) -->
+    <div class="modal-backdrop" id="modal-report">
+        <div class="modal-content glass-morphic report-modal">
+            <button class="modal-close" id="btn-report-close"><i data-lucide="x"></i></button>
+            <h2 class="modal-title" id="report-modal-title">Buat Laporan Baru</h2>
+            
+            <form id="form-report">
+                <input type="hidden" id="report-id">
+                
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="report-type">Tipe Laporan</label>
+                        <select id="report-type" required>
+                            <option value="lost">Kehilangan (Lost)</option>
+                            <option value="found">Menemukan (Found)</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="report-category">Kategori</label>
+                        <select id="report-category" required>
+                            <option value="electronics">Elektronik</option>
+                            <option value="documents">Dokumen/KTM</option>
+                            <option value="keys">Kunci / Dompet</option>
+                            <option value="clothing">Pakaian / Aksesoris</option>
+                            <option value="books">Buku / Alat Tulis</option>
+                            <option value="other">Lain-lain</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="report-title">Nama Barang</label>
+                    <input type="text" id="report-title" required placeholder="Contoh: Kunci Motor Honda Hitam, KTM atas nama...">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="report-location">Lokasi Terakhir / Ditemukan</label>
+                        <select id="report-location" required>
+                            <option value="Perpustakaan">Perpustakaan</option>
+                            <option value="Kantin Utama">Kantin Utama</option>
+                            <option value="Gedung Rektorat">Gedung Rektorat</option>
+                            <option value="Masjid Kampus">Masjid Kampus</option>
+                            <option value="Laboratorium Komputer">Laboratorium Komputer</option>
+                            <option value="Gedung Kuliah Bersama">Gedung Kuliah Bersama</option>
+                            <option value="Area Parkir">Area Parkir</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="report-date">Tanggal Kejadian</label>
+                        <input type="date" id="report-date" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="report-desc">Deskripsi & Ciri-ciri Khusus</label>
+                    <textarea id="report-desc" rows="3" required placeholder="Tulis deskripsi detail (warna, merk, gantungan, dll.)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="report-contact">Kontak yang Bisa Dihubungi (WhatsApp / Telepon)</label>
+                    <input type="text" id="report-contact" required placeholder="Contoh: WhatsApp 08123456789">
+                </div>
+
+                <div class="form-group">
+                    <label for="report-img">Foto Barang (Opsional)</label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="report-img" accept="image/*">
+                        <div class="file-upload-placeholder">
+                            <i data-lucide="image"></i>
+                            <span>Klik untuk upload gambar barang</span>
+                        </div>
+                    </div>
+                    <!-- Image Preview Container -->
+                    <div id="image-preview-container" class="image-preview-container" style="display: none;">
+                        <img id="image-preview" src="" alt="Preview">
+                        <button type="button" class="btn-remove-image" id="btn-remove-img"><i data-lucide="trash-2"></i></button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-glow" id="btn-report-submit">Kirim Laporan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DETAIL ITEM MODAL -->
+    <div class="modal-backdrop" id="modal-detail">
+        <div class="modal-content glass-morphic detail-modal">
+            <button class="modal-close" id="btn-detail-close"><i data-lucide="x"></i></button>
+            
+            <div class="detail-layout">
+                <!-- Left: Image Section -->
+                <div class="detail-image-section">
+                    <img id="detail-img" src="" alt="Gambar Barang">
+                </div>
+                
+                <!-- Right: Information Section -->
+                <div class="detail-info-section">
+                    <div class="detail-badges">
+                        <span class="badge" id="detail-badge-type">Lost</span>
+                        <span class="badge" id="detail-badge-category">Kategori</span>
+                    </div>
+
+                    <h2 class="detail-title" id="detail-title">Nama Barang</h2>
+                    
+                    <div class="detail-meta">
+                        <div class="meta-item">
+                            <i data-lucide="map-pin"></i>
+                            <div>
+                                <span class="meta-label">Lokasi</span>
+                                <span class="meta-val" id="detail-location">Perpustakaan</span>
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <i data-lucide="calendar"></i>
+                            <div>
+                                <span class="meta-label">Tanggal</span>
+                                <span class="meta-val" id="detail-date">18 Juni 2026</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-desc-box">
+                        <h4 class="desc-heading">Deskripsi Detail</h4>
+                        <p class="detail-desc" id="detail-desc">Deskripsi barang yang panjang...</p>
+                    </div>
+
+                    <!-- Progress timeline for item status -->
+                    <div class="detail-timeline">
+                        <h4 class="desc-heading">Status Barang</h4>
+                        <div class="timeline-steps">
+                            <div class="timeline-step" id="step-reported">
+                                <span class="step-circle">1</span>
+                                <span class="step-text">Dilaporkan</span>
+                            </div>
+                            <div class="timeline-step" id="step-verified">
+                                <span class="step-circle">2</span>
+                                <span class="step-text">Terverifikasi</span>
+                            </div>
+                            <div class="timeline-step" id="step-claimed">
+                                <span class="step-circle">3</span>
+                                <span class="step-text">Selesai/Klaim</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Details Box (Visible for logged in users) -->
+                    <div class="detail-contact-box" id="detail-contact-logged-in">
+                        <p>Dilaporkan oleh: <strong id="detail-reporter-name">Nama Pelapor</strong></p>
+                        <div class="contact-info-row">
+                            <i data-lucide="phone"></i>
+                            <span id="detail-contact-val">WhatsApp: 081234567890</span>
+                        </div>
+                        <button class="btn btn-success btn-glow btn-block mt-3" id="btn-claim-action">
+                            <i data-lucide="heart-handshake"></i> Klaim Barang Ini
+                        </button>
+                    </div>
+
+                    <!-- Contact Alert (If not logged in) -->
+                    <div class="detail-contact-box auth-alert" id="detail-contact-guest">
+                        <p><i data-lucide="lock" style="vertical-align: middle; margin-right: 5px;"></i> Silakan <strong>masuk/login</strong> untuk melihat kontak pelapor dan melakukan klaim barang.</p>
+                        <button class="btn btn-secondary btn-block mt-2" id="btn-detail-login-redirect">Login Sekarang</button>
+                    </div>
+
+                    <!-- Owner & Admin Operations Panel -->
+                    <div class="detail-admin-panel" id="detail-owner-ops" style="display: none;">
+                        <h4 class="desc-heading">Manajemen Laporan</h4>
+                        <div class="admin-actions-row">
+                            <button class="btn btn-edit" id="btn-owner-edit"><i data-lucide="edit-3"></i> Edit</button>
+                            <button class="btn btn-delete" id="btn-owner-delete"><i data-lucide="trash-2"></i> Hapus</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert toast notification -->
+    <div class="toast" id="toast-notification">
+        <i data-lucide="info" id="toast-icon"></i>
+        <span id="toast-message">Notifikasi</span>
+    </div>
+
+    <!-- Script loading -->
+    <script src="app.js"></script>
+</body>
+</html>
